@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunne — BI Monitoria de Qualidade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;0,800;1,300&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --sunne-dark: #2d0a25ff;
+      --sunne-deep: #0a1916;
+      --sunne-teal: #20665d;
+      --sunne-mint: #e0efef;
+      --sunne-surface-alt: #dfe5e4;
+      --sunne-bg: #f3f6f5;
+      --sunne-card: #ffffff;
+      --sunne-text: #183b34;
+      --sunne-muted: #4a615c;
+      --sunne-border: #c8d6d3;
+
+      --sunne-orange: #ff6a1a;
+      --sunne-orange-mid: #ff8800;
+      --sunne-amber: #ffb000;
+      --sunne-red: #ff3200;
+      --sunne-red-bg: #fee7e5;
+      --sunne-amber-bg: #fff7e1;
+      --sunne-green: #183b34;
+      --sunne-green-bg: #e0efef;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--sunne-bg);
+      color: var(--sunne-text);
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--sunne-dark) 0%, var(--sunne-deep) 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 14px;
+      border-bottom: 4px solid var(--sunne-orange);
+    }
+
+    .brand-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sunne-amber);
+      margin-bottom: 4px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    header p {
+      color: var(--sunne-mint);
+      font-size: 0.86rem;
+      margin-top: 2px;
+    }
+
+    .tagline-italic {
+      font-style: italic;
+      font-weight: 300;
+      color: var(--sunne-amber);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--sunne-mint);
+    }
+
+    select, input[type="number"] {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--sunne-border);
+      background: var(--sunne-card);
+      color: var(--sunne-text);
+      font-family: "Open Sans", sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    select:focus, input[type="number"]:focus {
+      outline: 2px solid var(--sunne-orange-mid);
+      outline-offset: 1px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--sunne-border);
+      background: var(--sunne-card);
+      color: var(--sunne-dark);
+      font-family: "Open Sans", sans-serif;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--sunne-teal);
+      background: var(--sunne-green-bg);
+    }
+
+    .tab-btn.active {
+      background: var(--sunne-dark);
+      color: #ffffff;
+      border-color: var(--sunne-dark);
+      box-shadow: 0 2px 0 var(--sunne-orange);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .status {
+      font-size: 0.82rem;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--sunne-amber-bg);
+      color: var(--sunne-dark);
+      border: 1px solid var(--sunne-amber);
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .status.ok {
+      background: var(--sunne-green-bg);
+      color: var(--sunne-dark);
+      border-color: var(--sunne-teal);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--sunne-card);
+      border: 1px solid var(--sunne-border);
+      border-top: 3px solid var(--sunne-teal);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .kpi.accent-orange {
+      border-top-color: var(--sunne-orange);
+    }
+
+    .kpi.accent-amber {
+      border-top-color: var(--sunne-amber);
+    }
+
+    .kpi .k-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sunne-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi .k-val {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--sunne-dark);
+    }
+
+    .kpi .k-sub {
+      font-size: 0.8rem;
+      color: var(--sunne-muted);
+      margin-top: 4px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .compare-box {
+      border: 1px solid var(--sunne-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--sunne-bg);
+    }
+
+    .compare-box.active-source {
+      border-color: var(--sunne-teal);
+      background: var(--sunne-green-bg);
+    }
+
+    .compare-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .compare-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--sunne-dark);
+    }
+
+    .compare-pct {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--sunne-dark);
+      margin-bottom: 6px;
+    }
+
+    .compare-meta {
+      font-size: 0.78rem;
+      color: var(--sunne-muted);
+      margin-top: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 880px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--sunne-card);
+      border: 1px solid var(--sunne-border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--sunne-dark);
+      margin-bottom: 4px;
+    }
+
+    .card .desc {
+      font-size: 0.82rem;
+      color: var(--sunne-muted);
+      margin-bottom: 14px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 300px;
+    }
+
+    .chart-wrap-lg {
+      position: relative;
+      height: 340px;
+    }
+
+    .opp-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opp-box {
+      border: 1px solid var(--sunne-border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      background: var(--sunne-bg);
+    }
+
+    .opp-box.low {
+      background: var(--sunne-red-bg);
+      border-color: #f5b5ad;
+    }
+
+    .opp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .pill {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill.low {
+      background: var(--sunne-red);
+      color: #ffffff;
+    }
+
+    .pill.ok {
+      background: var(--sunne-dark);
+      color: var(--sunne-amber);
+    }
+
+    .bar-bg {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--sunne-surface-alt);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--sunne-border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--sunne-bg);
+      color: var(--sunne-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    .obs-item {
+      padding: 11px 14px;
+      border-left: 4px solid var(--sunne-orange);
+      background: var(--sunne-bg);
+      border-radius: 8px;
+      margin-bottom: 9px;
+      font-size: 0.85rem;
+    }
+
+    .obs-meta {
+      font-size: 0.76rem;
+      color: var(--sunne-muted);
+      margin-bottom: 4px;
+    }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .concept-card {
+      border: 1px solid var(--sunne-border);
+      border-left: 4px solid var(--sunne-teal);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--sunne-bg);
+    }
+
+    .concept-card.below {
+      border-left-color: var(--sunne-orange);
+      background: #fffdfb;
+    }
+
+    .concept-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .concept-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--sunne-dark);
+    }
+
+    .concept-body {
+      font-size: 0.84rem;
+      color: var(--sunne-text);
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .theme-box {
+      border: 1px solid var(--sunne-border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      background: var(--sunne-bg);
+    }
+
+    .theme-count {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--sunne-orange);
+      margin-bottom: 2px;
+    }
+
+    .theme-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--sunne-dark);
+      margin-bottom: 4px;
+    }
+
+    .theme-desc {
+      font-size: 0.78rem;
+      color: var(--sunne-muted);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--sunne-muted);
+      padding: 10px 4px 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <span class="brand-tag">Sunne Energias Renováveis • Qualidade WhatsApp</span>
+        <h1 id="pageTitle">BI de Monitoria de Atendimento</h1>
+        <p><span class="tagline-italic">Energia que movimenta</span> • Leitura automática da planilha na pasta local</p>
+      </div>
+      <div class="filters">
+        <div class="field">
+          <label for="sourceSelect">Tipo de Monitoria</label>
+          <select id="sourceSelect">
+            <option value="analistas">Monitoria Analistas</option>
+            <option value="ia">Monitoria IA</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="monthSelect">Mês Monitoria</label>
+          <select id="monthSelect">
+            <option value="__ALL__">Todos os meses</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="attendantSelect">Atendente</label>
+          <select id="attendantSelect">
+            <option value="__ALL__">Todos os atendentes</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="goalInput">Meta (%)</label>
+          <input id="goalInput" type="number" min="0" max="100" step="1" value="90" />
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="Navegação do painel">
+      <button id="tabDashboardBtn" class="tab-btn active" type="button">Dashboard</button>
+      <button id="tabInsightBtn" class="tab-btn" type="button">Insight</button>
+    </nav>
+
+    <div id="statusBox" class="status">Carregando arquivo Excel da pasta...</div>
+
+    <!-- ABA 1: DASHBOARD -->
+    <div id="panelDashboard" class="tab-panel active">
+      <section class="kpis">
+        <div class="kpi">
+          <div class="k-label">Acerto Médio</div>
+          <div id="kpiAvg" class="k-val">—</div>
+          <div id="kpiAvgSub" class="k-sub">Média nos critérios avaliados</div>
+        </div>
+        <div class="kpi accent-amber">
+          <div class="k-label">Monitorias</div>
+          <div id="kpiTotal" class="k-val">—</div>
+          <div id="kpiTotalSub" class="k-sub">Registros filtrados</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Maior Acerto</div>
+          <div id="kpiBest" class="k-val">—</div>
+          <div id="kpiBestSub" class="k-sub">Melhor critério</div>
+        </div>
+        <div class="kpi accent-orange">
+          <div class="k-label">Maior Oportunidade</div>
+          <div id="kpiWorst" class="k-val">—</div>
+          <div id="kpiWorstSub" class="k-sub">Critério com menor acerto</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Comparativo Geral: Monitoria Analistas vs. Monitoria IA</h2>
+        <p id="compareDesc" class="desc">Percentual médio de acerto por aba no recorte de mês e meta selecionados</p>
+        <div id="sourceComparisonGrid" class="compare-grid"></div>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <h2>% de Acerto por Critério Avaliado</h2>
+          <p id="criteriaDesc" class="desc">Critérios avaliados na monitoria selecionada</p>
+          <div class="chart-wrap">
+            <canvas id="criteriaChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Oportunidades de Melhoria</h2>
+          <p class="desc">Critérios abaixo da meta ordenados do menor para o maior acerto</p>
+          <ul id="oppList" class="opp-list"></ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Comparativo de Atendentes por Critério de Qualidade</h2>
+        <p class="desc">Percentual de acerto de cada atendente em cada critério dentro do filtro selecionado</p>
+        <div class="chart-wrap-lg">
+          <canvas id="attendantsCriteriaChart"></canvas>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Desempenho por Atendente</h2>
+        <p class="desc">Consolidado geral e critério mais crítico de cada atendente</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Atendente</th>
+                <th>Monitorias</th>
+                <th>Acerto Médio</th>
+                <th>Ponto Mais Crítico</th>
+              </tr>
+            </thead>
+            <tbody id="attendantRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Observações Recentes da Monitoria</h2>
+        <p class="desc">Comentários registrados na coluna Observação para o recorte selecionado</p>
+        <div id="obsFeed"></div>
+      </section>
+    </div>
+
+    <!-- ABA 2: INSIGHT -->
+    <div id="panelInsight" class="tab-panel">
+      <section class="card">
+        <h2>Conceito de Cada Item Avaliado</h2>
+        <p id="insightConceptsDesc" class="desc">Definição de cada critério e desempenho atual no filtro selecionado</p>
+        <div id="criteriaConceptsGrid" class="concept-grid"></div>
+      </section>
+
+      <section class="card">
+        <h2>Análise das Monitorias Realizadas</h2>
+        <p id="insightAnalysisDesc" class="desc">Leitura consolidada dos resultados e padrões encontrados nas observações</p>
+        <div id="insightSummaryBox" class="obs-item"></div>
+        <div id="insightThemesGrid" class="theme-grid"></div>
+      </section>
+
+      <section class="card">
+        <h2>Destaques Analíticos por Atendente</h2>
+        <p class="desc">Síntese de acerto, critério mais crítico e observações registradas para cada atendente</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Atendente</th>
+                <th>Monitorias</th>
+                <th>Acerto Médio</th>
+                <th>Critério Crítico</th>
+                <th>Observações Registradas</th>
+              </tr>
+            </thead>
+            <tbody id="insightAttendantsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      Sunne • Painel interno de qualidade do atendimento
+    </footer>
+  </div>
+
+  <script>
+    const EXCEL_FILENAME = "Painel de curadoria.xlsx";
+    const ANALYST_SHEET_NAME = "Monitoria Analistas";
+    const AI_SHEET_NAME = "Monitoria IA";
+
+    const CRITERIA_CONCEPTS = {
+      "Tagueamento": "Classificação correta do atendimento na árvore de motivos (beneficiário, gerador, assessor, tema e subtema) para rastreabilidade e curadoria.",
+      "Técnica": "Domínio das regras, procedimentos, prazos, sistemas e orientações técnicas da Sunne aplicadas corretamente durante o atendimento.",
+      "Saudação": "Abertura e encerramento adequados do contato, com apresentação clara, cordialidade, confirmação de dúvidas e tempo adequado antes de iniciar e finalizar o atendimento.",
+      "Sondagem": "Capacidade de investigar o contexto, ler o histórico/IA anterior, fazer perguntas objetivas e identificar oportunidades de retenção ou esclarecimento.",
+      "Resolutividade": "Efetividade em responder à dúvida ou solucionar a demanda do cliente com clareza, transparência e encaminhamento correto quando necessário.",
+      "Interpretação e Contexto": "Capacidade da IA de compreender corretamente a intenção do usuário, o histórico da conversa e o perfil (beneficiário, gerador ou assessor).",
+      "Conhecimento e Técnica": "Precisão da base de conhecimento e das instruções técnicas utilizadas pela IA para responder sem contradições ou informações imprecisas.",
+      "Condução e Resolução": "Fluidez do fluxo conversacional da IA para guiar o cliente até a resposta, abertura/orientação adequada ou transbordo no momento certo.",
+      "Comunicação e Experiência": "Clareza, empatia, naturalidade e objetividade da linguagem da IA, evitando respostas confusas, repetitivas ou robóticas.",
+      "Conformidade e Registros": "Cumprimento das regras operacionais, registro adequado de informações/contexto e respeito aos critérios de segurança e governança."
+    };
+
+    const MONITORIA_CONFIG = {
+      analistas: {
+        label: "Monitoria Analistas",
+        sheetName: ANALYST_SHEET_NAME,
+        keywords: ["analista", "monitoria"],
+        excludeKeywords: ["ia"],
+        criteria: ["Tagueamento", "Técnica", "Saudação", "Sondagem", "Resolutividade"],
+        dateVariants: ["Data Monitoria", "Data"]
+      },
+      ia: {
+        label: "Monitoria IA",
+        sheetName: AI_SHEET_NAME,
+        keywords: ["ia", "monitoria ia", "raio-x"],
+        excludeKeywords: ["analista"],
+        criteria: [
+          "Interpretação e Contexto",
+          "Conhecimento e Técnica",
+          "Condução e Resolução",
+          "Comunicação e Experiência",
+          "Conformidade e Registros"
+        ],
+        dateVariants: ["Data", "Data Monitoria"]
+      }
+    };
+
+    const ATTENDEE_PALETTE = [
+      "#183b34",
+      "#ff5f00",
+      "#ffb000",
+      "#23756c",
+      "#ff8800",
+      "#52a69f",
+      "#ff3200"
+    ];
+
+    const FALLBACK_DATA = {
+      analistas: [
+        { "Data Monitoria": "-", ID: "100602", Atendente: "Thalia", Tagueamento: "Incorreto", Técnica: "Não", Saudação: "Correto", Sondagem: "Não", Resolutividade: "Não", Observação: "Gerador entra em contato com vários questionamentos diferentes; não soube sondar melhor." },
+        { "Data Monitoria": "-", ID: "100599", Atendente: "Thalia", Tagueamento: "Correto", Técnica: "Correto", Saudação: "Não", Sondagem: "Sim", Resolutividade: "Sim", Observação: "Beneficiária mencionou negativação no início e a informação foi ignorada." },
+        { "Data Monitoria": "-", ID: "100104", Atendente: "Vick", Tagueamento: "Correto", Técnica: "Correto", Saudação: "Sim", Sondagem: "Sim", Resolutividade: "Sim", Observação: "Atendimento fluído e ágil." },
+        { "Data Monitoria": "11/11/2026", ID: "189574", Atendente: "Nícollas", Tagueamento: "Correto", Técnica: "Incorreto", Saudação: "Sim", Sondagem: "Sim", Resolutividade: "Sim", Observação: "Não perguntou se poderia ajudar em algo mais." },
+        { "Data Monitoria": "12/11/2026", ID: "189903", Atendente: "Fabiana", Tagueamento: "Correto", Técnica: "Correto", Saudação: "Sim", Sondagem: "Sim", Resolutividade: "Sim", Observação: "" },
+        { "Data Monitoria": "12/11/2026", ID: "189208", Atendente: "Lilliane", Tagueamento: "Incorreto", Técnica: "Não", Saudação: "Incorreto", Sondagem: "Não", Resolutividade: "Não", Observação: "Não houve tentativa de retenção ou saudação." }
+      ],
+      ia: [
+        { Data: "11/11/2026", ID: "IA-201", Atendente: "Assistente IA", "Interpretação e Contexto": "Sim", "Conhecimento e Técnica": "Sim", "Condução e Resolução": "Não", "Comunicação e Experiência": "Sim", "Conformidade e Registros": "Sim", Observação: "Identificou bem a intenção inicial, mas transferiu antes de confirmar o próximo passo." },
+        { Data: "12/11/2026", ID: "IA-202", Atendente: "Assistente IA", "Interpretação e Contexto": "Sim", "Conhecimento e Técnica": "Não", "Condução e Resolução": "Sim", "Comunicação e Experiência": "Sim", "Conformidade e Registros": "Não", Observação: "Faltou registrar a atualização cadastral no histórico antes do encerramento." }
+      ]
+    };
+
+    let workbookInstance = null;
+    let loadedFileName = "";
+    let datasetBySource = {
+      analistas: [...FALLBACK_DATA.analistas],
+      ia: [...FALLBACK_DATA.ia]
+    };
+    let rowsData = [...datasetBySource.analistas];
+    let criteriaChartRef = null;
+    let attendantsCriteriaChartRef = null;
+
+    if (window.Chart) {
+      Chart.defaults.font.family = '"Open Sans", sans-serif';
+      Chart.defaults.color = "#183b34";
+    }
+
+    function setActiveTab(tabName) {
+      const isInsight = tabName === "insight";
+      document.getElementById("tabDashboardBtn").classList.toggle("active", !isInsight);
+      document.getElementById("tabInsightBtn").classList.toggle("active", isInsight);
+      document.getElementById("panelDashboard").classList.toggle("active", !isInsight);
+      document.getElementById("panelInsight").classList.toggle("active", isInsight);
+      updateDashboard();
+    }
+
+    function normalizeHeaderKey(key) {
+      return String(key || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function getFieldByVariants(row, variants) {
+      const normalizedTargets = variants.map(normalizeHeaderKey);
+      for (const [key, val] of Object.entries(row || {})) {
+        if (normalizedTargets.includes(normalizeHeaderKey(key))) {
+          return val;
+        }
+      }
+      return "";
+    }
+
+    function normalizeDateLabel(raw) {
+      if (raw === undefined || raw === null) return "-";
+      if (typeof raw === "number" && raw > 20000) {
+        const utcDays = Math.floor(raw - 25569);
+        const dt = new Date(utcDays * 86400 * 1000);
+        const dd = String(dt.getUTCDate()).padStart(2, "0");
+        const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+        const yyyy = dt.getUTCFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+      }
+      const val = String(raw).trim();
+      return val === "" ? "-" : val;
+    }
+
+    function extractMonthKey(raw) {
+      if (raw === undefined || raw === null) return "-";
+
+      if (typeof raw === "number" && raw > 20000) {
+        const utcDays = Math.floor(raw - 25569);
+        const dt = new Date(utcDays * 86400 * 1000);
+        const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+        const yyyy = dt.getUTCFullYear();
+        return `${mm}/${yyyy}`;
+      }
+
+      const val = String(raw).trim();
+      if (!val || val === "-") return "-";
+
+      const brMatch = val.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+      if (brMatch) {
+        const mm = String(Number(brMatch[2])).padStart(2, "0");
+        const yyyy = brMatch[3].length === 2 ? `20${brMatch[3]}` : brMatch[3];
+        return `${mm}/${yyyy}`;
+      }
+
+      const isoMatch = val.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (isoMatch) {
+        const yyyy = isoMatch[1];
+        const mm = String(Number(isoMatch[2])).padStart(2, "0");
+        return `${mm}/${yyyy}`;
+      }
+
+      const parsed = new Date(val);
+      if (!Number.isNaN(parsed.getTime())) {
+        const mm = String(parsed.getMonth() + 1).padStart(2, "0");
+        const yyyy = parsed.getFullYear();
+        return `${mm}/${yyyy}`;
+      }
+
+      return "-";
+    }
+
+    function parseMonthSortKey(monthKey) {
+      if (!monthKey || monthKey === "-") return Number.MAX_SAFE_INTEGER;
+      const [mm, yyyy] = monthKey.split("/").map(Number);
+      if (!Number.isNaN(mm) && !Number.isNaN(yyyy)) {
+        return new Date(yyyy, mm - 1, 1).getTime();
+      }
+      return Number.MAX_SAFE_INTEGER - 1;
+    }
+
+    function formatMonthLabel(monthKey) {
+      if (!monthKey || monthKey === "-") return "Sem data (-)";
+      const [mm, yyyy] = monthKey.split("/").map(Number);
+      const monthsPt = [
+        "Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
+        "Jul", "Ago", "Set", "Out", "Nov", "Dez"
+      ];
+      if (mm >= 1 && mm <= 12 && yyyy) {
+        return `${monthsPt[mm - 1]}/${yyyy} (${monthKey})`;
+      }
+      return monthKey;
+    }
+
+    function toScore(raw) {
+      if (raw === undefined || raw === null) return null;
+      const v = String(raw).trim().toLowerCase();
+      if (!v || v === "-" || v === "n/a" || v === "na") return null;
+      if (["correto", "sim", "s", "1", "ok", "true"].includes(v)) return 1;
+      if (["incorreto", "não", "nao", "n", "0", "false"].includes(v)) return 0;
+      return null;
+    }
+
+    function getActiveConfig() {
+      const sourceKey = document.getElementById("sourceSelect").value;
+      return MONITORIA_CONFIG[sourceKey] || MONITORIA_CONFIG.analistas;
+    }
+
+    function calcCriteria(rows, criteriaList) {
+      return criteriaList.map((criterion) => {
+        let total = 0;
+        let hits = 0;
+        rows.forEach((r) => {
+          const val = getFieldByVariants(r, [criterion]);
+          const score = toScore(val);
+          if (score !== null) {
+            total += 1;
+            hits += score;
+          }
+        });
+        return {
+          criterion,
+          pct: total > 0 ? (hits / total) * 100 : 0,
+          total
+        };
+      });
+    }
+
+    function computeOverallAvg(rows, cfg) {
+      const stats = calcCriteria(rows, cfg.criteria);
+      const avg =
+        stats.length > 0
+          ? stats.reduce((acc, s) => acc + s.pct, 0) / stats.length
+          : 0;
+      return { avg, count: rows.length, stats };
+    }
+
+    function groupRowsByAttendant(rows) {
+      const map = {};
+      rows.forEach((r) => {
+        const name = String(getFieldByVariants(r, ["Atendente"]) || "Não informado").trim();
+        if (!map[name]) map[name] = [];
+        map[name].push(r);
+      });
+      return map;
+    }
+
+    function findSheetName(workbook, sourceKey) {
+      const cfg = MONITORIA_CONFIG[sourceKey];
+      if (!workbook || !workbook.SheetNames || !workbook.SheetNames.length) return null;
+
+      if (cfg.sheetName && workbook.SheetNames.includes(cfg.sheetName)) {
+        return cfg.sheetName;
+      }
+
+      const normTarget = normalizeHeaderKey(cfg.sheetName);
+      const exactNorm = workbook.SheetNames.find((n) => normalizeHeaderKey(n) === normTarget);
+      if (exactNorm) return exactNorm;
+
+      const byKeyword = workbook.SheetNames.find((n) => {
+        const nk = normalizeHeaderKey(n);
+        const hasKeyword = cfg.keywords.some((kw) => nk.includes(normalizeHeaderKey(kw)));
+        const hasExcluded = cfg.excludeKeywords.some((ex) => nk.includes(normalizeHeaderKey(ex)));
+        return hasKeyword && !hasExcluded;
+      });
+
+      if (byKeyword) return byKeyword;
+      return sourceKey === "analistas" ? workbook.SheetNames[0] : null;
+    }
+
+    function loadSourceRowsFromWorkbook(sourceKey) {
+      const cfg = MONITORIA_CONFIG[sourceKey];
+      if (workbookInstance && typeof XLSX !== "undefined") {
+        const sheetName = findSheetName(workbookInstance, sourceKey);
+        if (sheetName) {
+          const worksheet = workbookInstance.Sheets[sheetName];
+          const parsedRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+          const valid = parsedRows.filter(
+            (r) => String(getFieldByVariants(r, ["Atendente"]) || "").trim() !== ""
+          );
+          if (valid.length) {
+            return { rows: valid, sheetName, fromFile: true };
+          }
+        }
+      }
+      return { rows: [...(FALLBACK_DATA[sourceKey] || [])], sheetName: cfg.sheetName, fromFile: false };
+    }
+
+    function applySourceData(sourceKey) {
+      const cfg = MONITORIA_CONFIG[sourceKey];
+      const statusBox = document.getElementById("statusBox");
+
+      document.getElementById("pageTitle").textContent = `BI de Monitoria — ${cfg.label}`;
+      document.getElementById("criteriaDesc").textContent = cfg.criteria.join(", ");
+
+      const analystLoaded = loadSourceRowsFromWorkbook("analistas");
+      const aiLoaded = loadSourceRowsFromWorkbook("ia");
+      datasetBySource.analistas = analystLoaded.rows;
+      datasetBySource.ia = aiLoaded.rows;
+
+      const currentLoaded = sourceKey === "ia" ? aiLoaded : analystLoaded;
+      rowsData = currentLoaded.rows;
+
+      if (currentLoaded.fromFile) {
+        statusBox.classList.add("ok");
+        statusBox.textContent = `Fonte: "${cfg.label}" • Arquivo "${loadedFileName}" (aba "${currentLoaded.sheetName}") • ${rowsData.length} monitorias.`;
+      } else {
+        statusBox.classList.remove("ok");
+        statusBox.textContent = `Exibindo dados iniciais de "${cfg.label}" (${rowsData.length} registros). Verifique se a aba "${cfg.sheetName}" existe em "${EXCEL_FILENAME}" na mesma pasta do index.html.`;
+      }
+
+      populateFilters(rowsData);
+      updateDashboard();
+    }
+
+    function drawSourceComparison(monthFilter, goal) {
+      const container = document.getElementById("sourceComparisonGrid");
+      const desc = document.getElementById("compareDesc");
+      const activeSource = document.getElementById("sourceSelect").value;
+
+      desc.textContent =
+        monthFilter === "__ALL__"
+          ? `Comparativo geral de todas as datas vs. meta de ${goal}%`
+          : `Comparativo no recorte ${formatMonthLabel(monthFilter)} vs. meta de ${goal}%`;
+
+      const keys = ["analistas", "ia"];
+      const summaries = keys.map((key) => {
+        const cfg = MONITORIA_CONFIG[key];
+        const baseRows = datasetBySource[key] || [];
+        const filteredByMonth =
+          monthFilter === "__ALL__"
+            ? baseRows
+            : baseRows.filter(
+                (r) => extractMonthKey(getFieldByVariants(r, cfg.dateVariants)) === monthFilter
+              );
+        const { avg, count } = computeOverallAvg(filteredByMonth, cfg);
+        return { key, label: cfg.label, avg, count };
+      });
+
+      const analystSummary = summaries[0];
+      const aiSummary = summaries[1];
+      const diff = analystSummary.avg - aiSummary.avg;
+      const diffAbs = Math.abs(diff).toFixed(1);
+      const diffText =
+        Math.abs(diff) < 0.05
+          ? "Empate técnico entre Analistas e IA"
+          : diff > 0
+            ? `Analistas +${diffAbs} p.p. acima da IA`
+            : `IA +${diffAbs} p.p. acima dos Analistas`;
+
+      container.innerHTML = "";
+
+      summaries.forEach((item) => {
+        const isActive = item.key === activeSource;
+        const meetsGoal = item.avg >= goal;
+        const box = document.createElement("div");
+        box.className = `compare-box ${isActive ? "active-source" : ""}`;
+        box.innerHTML = `
+          <div class="compare-top">
+            <span class="compare-title">${item.label}</span>
+            <span class="pill ${meetsGoal ? "ok" : "low"}">${meetsGoal ? "Na meta" : "Abaixo da meta"}</span>
+          </div>
+          <div class="compare-pct">${item.avg.toFixed(1)}%</div>
+          <div class="bar-bg">
+            <div class="bar-fill" style="width:${Math.min(100, item.avg)}%; background:${meetsGoal ? "#183b34" : "#ff5f00"};"></div>
+          </div>
+          <div class="compare-meta">${item.count} monitorias no recorte</div>
+        `;
+        container.appendChild(box);
+      });
+
+      const diffBox = document.createElement("div");
+      diffBox.className = "compare-box";
+      diffBox.innerHTML = `
+        <div class="compare-top">
+          <span class="compare-title">Diferença Analistas vs. IA</span>
+          <span class="pill ok">Meta ${goal}%</span>
+        </div>
+        <div class="compare-pct">${diffAbs} p.p.</div>
+        <div class="compare-meta"><strong>${diffText}</strong></div>
+      `;
+      container.appendChild(diffBox);
+    }
+
+    function drawCriteriaChart(stats, goal) {
+      const canvas = document.getElementById("criteriaChart");
+      if (!canvas || typeof Chart === "undefined") return;
+      const ctx = canvas.getContext("2d");
+      if (criteriaChartRef) criteriaChartRef.destroy();
+
+      const labels = stats.map((s) => s.criterion);
+      const values = stats.map((s) => Number(s.pct.toFixed(1)));
+      const bgColors = values.map((v) => (v >= goal ? "#183b34" : "#ff5f00"));
+
+      const goalPlugin = {
+        id: "goalPlugin",
+        afterDatasetsDraw(chart) {
+          const { ctx: c, chartArea, scales } = chart;
+          if (!chartArea || !scales.y) return;
+          const y = scales.y.getPixelForValue(goal);
+          c.save();
+          c.setLineDash([5, 5]);
+          c.strokeStyle = "#ffb000";
+          c.lineWidth = 2;
+          c.beginPath();
+          c.moveTo(chartArea.left, y);
+          c.lineTo(chartArea.right, y);
+          c.stroke();
+          c.fillStyle = "#183b34";
+          c.font = 'bold 11px "Open Sans", sans-serif';
+          c.fillText(`Meta ${goal}%`, chartArea.right - 56, y - 5);
+          c.restore();
+        }
+      };
+
+      criteriaChartRef = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: "% de Acerto",
+            data: values,
+            backgroundColor: bgColors,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { callback: (v) => `${v}%` }
+            }
+          },
+          plugins: { legend: { display: false } }
+        },
+        plugins: [goalPlugin]
+      });
+    }
+
+    function drawAttendantsCriteriaChart(filteredRows, criteriaList) {
+      const canvas = document.getElementById("attendantsCriteriaChart");
+      if (!canvas || typeof Chart === "undefined") return;
+      const ctx = canvas.getContext("2d");
+      if (attendantsCriteriaChartRef) attendantsCriteriaChartRef.destroy();
+
+      const byAttendant = groupRowsByAttendant(filteredRows);
+      const attendants = Object.keys(byAttendant).sort();
+
+      const datasets = attendants.map((name, idx) => {
+        const cStats = calcCriteria(byAttendant[name], criteriaList);
+        const color = ATTENDEE_PALETTE[idx % ATTENDEE_PALETTE.length];
+        return {
+          label: name,
+          data: cStats.map((s) => Number(s.pct.toFixed(1))),
+          backgroundColor: color,
+          borderRadius: 4
+        };
+      });
+
+      attendantsCriteriaChartRef = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: criteriaList,
+          datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { callback: (v) => `${v}%` }
+            }
+          },
+          plugins: {
+            legend: { position: "top" },
+            tooltip: {
+              callbacks: {
+                label: (context) => `${context.dataset.label}: ${context.parsed.y}%`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function drawOpportunities(orderedAsc, goal) {
+      const ul = document.getElementById("oppList");
+      ul.innerHTML = "";
+
+      const below = orderedAsc.filter((s) => s.pct < goal);
+      const list = below.length > 0 ? below : orderedAsc.slice(0, 3);
+
+      list.forEach((s) => {
+        const isLow = s.pct < goal;
+        const li = document.createElement("li");
+        li.className = `opp-box ${isLow ? "low" : ""}`;
+        li.innerHTML = `
+          <div class="opp-head">
+            <span>${s.criterion}</span>
+            <span class="pill ${isLow ? "low" : "ok"}">${s.pct.toFixed(1)}%</span>
+          </div>
+          <div class="bar-bg">
+            <div class="bar-fill" style="width:${Math.min(100, s.pct)}%; background:${isLow ? "#ff5f00" : "#183b34"};"></div>
+          </div>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    function drawAttendantsTable(filteredRows, criteriaList, goal) {
+      const tbody = document.getElementById("attendantRows");
+      tbody.innerHTML = "";
+
+      const byAttendant = groupRowsByAttendant(filteredRows);
+
+      const summary = Object.entries(byAttendant).map(([name, rows]) => {
+        const cStats = calcCriteria(rows, criteriaList);
+        const avg = cStats.reduce((a, b) => a + b.pct, 0) / cStats.length;
+        const lowest = [...cStats].sort((a, b) => a.pct - b.pct)[0];
+        return { name, count: rows.length, avg, lowest };
+      });
+
+      summary.sort((a, b) => b.avg - a.avg);
+
+      summary.forEach((s) => {
+        const tr = document.createElement("tr");
+        const color = s.avg >= goal ? "#183b34" : "#ff5f00";
+        tr.innerHTML = `
+          <td><strong>${s.name}</strong></td>
+          <td>${s.count}</td>
+          <td style="font-weight:700; color:${color};">${s.avg.toFixed(1)}%</td>
+          <td>${s.lowest ? `${s.lowest.criterion} (${s.lowest.pct.toFixed(1)}%)` : "—"}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function extractObservationsList(filtered, dateVariants) {
+      return filtered
+        .map((r) => {
+          const rawDate = getFieldByVariants(r, dateVariants);
+          return {
+            att: String(getFieldByVariants(r, ["Atendente"]) || "-").trim(),
+            id: String(getFieldByVariants(r, ["ID", "Id"]) || "").trim(),
+            date: normalizeDateLabel(rawDate),
+            obs: String(getFieldByVariants(r, ["Observação", "Observações", "Observacao", "Observacoes", "Obs"]) || "").trim()
+          };
+        })
+        .filter((item) => item.obs.length > 0 && item.obs !== "-");
+    }
+
+    function drawObservations(filtered, dateVariants) {
+      const feed = document.getElementById("obsFeed");
+      feed.innerHTML = "";
+
+      const withObs = extractObservationsList(filtered, dateVariants).slice(0, 12);
+
+      if (!withObs.length) {
+        feed.innerHTML = `<p class="desc">Nenhuma observação encontrada para este filtro.</p>`;
+        return;
+      }
+
+      withObs.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "obs-item";
+        const idText = item.id ? ` • ID: ${item.id}` : "";
+        div.innerHTML = `
+          <div class="obs-meta"><strong>${item.att}</strong> • Data: ${item.date}${idText}</div>
+          <div>${item.obs}</div>
+        `;
+        feed.appendChild(div);
+      });
+    }
+
+    function summarizeThemeObservations(obsItems, regex, maxExamples = 3) {
+      const matched = obsItems.filter((o) => regex.test(o.obs));
+      if (!matched.length) {
+        return {
+          count: 0,
+          summaryText: "Nenhuma sinalização deste tema no recorte selecionado.",
+          examples: []
+        };
+      }
+
+      // Monta um resumo curto com os pontos mais citados (primeiras frases/cláusulas limpas)
+      const snippets = matched.map((item) => {
+        const clean = item.obs.replace(/\s+/g, " ").trim();
+        const shortText = clean.length > 115 ? `${clean.slice(0, 112).trim()}...` : clean;
+        const meta = [item.att, item.date && item.date !== "-" ? item.date : ""].filter(Boolean).join(" • ");
+        return meta ? `[${meta}] ${shortText}` : shortText;
+      });
+
+      const examples = snippets.slice(0, maxExamples);
+      const remaining = matched.length - examples.length;
+      const summaryText =
+        remaining > 0
+          ? `${examples.join(" | ")} (+${remaining} registro(s) no filtro)`
+          : examples.join(" | ");
+
+      return {
+        count: matched.length,
+        summaryText,
+        examples
+      };
+    }
+
+    function drawInsightTab(filtered, cfg, overall, orderedAsc, goal) {
+      const conceptsGrid = document.getElementById("criteriaConceptsGrid");
+      const conceptsDesc = document.getElementById("insightConceptsDesc");
+      const summaryBox = document.getElementById("insightSummaryBox");
+      const analysisDesc = document.getElementById("insightAnalysisDesc");
+      const themesGrid = document.getElementById("insightThemesGrid");
+      const attBody = document.getElementById("insightAttendantsBody");
+
+      const monthFilter = document.getElementById("monthSelect").value;
+      const attFilter = document.getElementById("attendantSelect").value;
+      const filterLabel = [
+        monthFilter !== "__ALL__" ? `Mês ${formatMonthLabel(monthFilter)}` : "Todos os meses",
+        attFilter !== "__ALL__" ? `Atendente ${attFilter}` : "Todos os atendentes"
+      ].join(" • ");
+
+      conceptsDesc.textContent = `Conceito dos itens de "${cfg.label}" • Recorte: ${filterLabel} • Meta: ${goal}%`;
+      conceptsGrid.innerHTML = "";
+
+      cfg.criteria.forEach((crit) => {
+        const stat = orderedAsc.find((s) => s.criterion === crit) || { pct: 0 };
+        const isBelow = stat.pct < goal;
+        const conceptText =
+          CRITERIA_CONCEPTS[crit] ||
+          "Critério de qualidade avaliado nas monitorias do atendimento para assegurar clareza, aderência ao processo e boa experiência.";
+
+        const card = document.createElement("div");
+        card.className = `concept-card ${isBelow ? "below" : ""}`;
+        card.innerHTML = `
+          <div class="concept-top">
+            <span class="concept-title">${crit}</span>
+            <span class="pill ${isBelow ? "low" : "ok"}">${stat.pct.toFixed(1)}%</span>
+          </div>
+          <p class="concept-body">${conceptText}</p>
+        `;
+        conceptsGrid.appendChild(card);
+      });
+
+      const obsItems = extractObservationsList(filtered, cfg.dateVariants);
+      const belowGoal = orderedAsc.filter((s) => s.pct < goal);
+      const worst = orderedAsc[0];
+      const best = orderedAsc[orderedAsc.length - 1];
+
+      const themePatterns = [
+        {
+          label: "Sondagem e Retenção",
+          regex: /(sond|reten|histor|pergunt|ignora|distrato|cancel)/i
+        },
+        {
+          label: "Encerramento e Tempo",
+          regex: /(encer|finaliz|tempo|minuto|ajudo em algo|ainda esta|adiado)/i
+        },
+        {
+          label: "Clareza, Técnica e Registro",
+          regex: /(explic|detalh|clare|tecnic|proced|ticket|tabul|registr|fatura|rateio|injec)/i
+        },
+        {
+          label: "Saudação e Cordialidade",
+          regex: /(saud|apresent|cordial|mensagem inicial|seca|gerund|tom)/i
+        }
+      ];
+
+      const evaluatedThemes = themePatterns.map((tp) => ({
+        ...tp,
+        ...summarizeThemeObservations(obsItems, tp.regex, 3)
+      }));
+
+      const topTheme = [...evaluatedThemes].sort((a, b) => b.count - a.count)[0];
+      const topThemeText =
+        topTheme && topTheme.count > 0
+          ? `Nas observações deste filtro, o tema com mais sinalizações é <strong>${topTheme.label}</strong> (${topTheme.count} ocorrência(s)).`
+          : "Não há ocorrências temáticas nas observações deste filtro.";
+
+      analysisDesc.textContent = `${filtered.length} monitorias em "${cfg.label}" (${filterLabel}) • ${obsItems.length} observações válidas`;
+
+      const gapText = !filtered.length
+        ? "Nenhuma monitoria encontrada para o filtro selecionado."
+        : belowGoal.length
+          ? `Há <strong>${belowGoal.length}</strong> critério(s) abaixo da meta de ${goal}%, com maior prioridade em <strong>${worst.criterion}</strong> (${worst.pct.toFixed(1)}%).`
+          : `Todos os critérios atingiram ou superaram a meta de ${goal}% neste recorte.`;
+
+      const bestText =
+        filtered.length && best
+          ? `O destaque positivo é <strong>${best.criterion}</strong> (${best.pct.toFixed(1)}%), com média geral de <strong>${overall.toFixed(1)}%</strong>.`
+          : "";
+
+      summaryBox.innerHTML = `
+        <div class="obs-meta"><strong>RESUMO DINÂMICO • ${filterLabel.toUpperCase()}</strong></div>
+        <div>${bestText} ${gapText} ${topThemeText}</div>
+      `;
+
+      themesGrid.innerHTML = "";
+      evaluatedThemes.forEach((th) => {
+        const box = document.createElement("div");
+        box.className = "theme-box";
+        box.innerHTML = `
+          <div class="theme-count">${th.count}</div>
+          <div class="theme-label">${th.label}</div>
+          <div class="theme-desc">${th.summaryText}</div>
+        `;
+        themesGrid.appendChild(box);
+      });
+
+      const byAttendant = groupRowsByAttendant(filtered);
+      const attSummary = Object.entries(byAttendant).map(([name, rows]) => {
+        const cStats = calcCriteria(rows, cfg.criteria);
+        const avg = cStats.reduce((a, b) => a + b.pct, 0) / cStats.length;
+        const lowest = [...cStats].sort((a, b) => a.pct - b.pct)[0];
+        const attObs = extractObservationsList(rows, cfg.dateVariants);
+        const obsPreview = attObs.length
+          ? attObs
+              .slice(0, 2)
+              .map((o) => {
+                const txt = o.obs.length > 75 ? `${o.obs.slice(0, 72).trim()}...` : o.obs;
+                return `• ${txt}`;
+              })
+              .join("<br>")
+          : "Sem observações";
+        return { name, count: rows.length, avg, lowest, obsCount: attObs.length, obsPreview };
+      });
+
+      attSummary.sort((a, b) => b.avg - a.avg);
+      attBody.innerHTML = "";
+
+      attSummary.forEach((s) => {
+        const tr = document.createElement("tr");
+        const color = s.avg >= goal ? "#183b34" : "#ff5f00";
+        tr.innerHTML = `
+          <td><strong>${s.name}</strong></td>
+          <td>${s.count}</td>
+          <td style="font-weight:700; color:${color};">${s.avg.toFixed(1)}%</td>
+          <td>${s.lowest ? `${s.lowest.criterion} (${s.lowest.pct.toFixed(1)}%)` : "—"}</td>
+          <td><strong>${s.obsCount}</strong><div class="theme-desc" style="margin-top:4px;">${s.obsPreview}</div></td>
+        `;
+        attBody.appendChild(tr);
+      });
+    }
+
+    function updateDashboard() {
+      try {
+        const activeCfg = getActiveConfig();
+        const monthFilter = document.getElementById("monthSelect").value;
+        const attFilter = document.getElementById("attendantSelect").value;
+        const goal = Number(document.getElementById("goalInput").value) || 85;
+
+        const filtered = rowsData.filter((r) => {
+          const rawDate = getFieldByVariants(r, activeCfg.dateVariants);
+          const mKey = extractMonthKey(rawDate);
+          const aName = String(getFieldByVariants(r, ["Atendente"]) || "").trim();
+          const matchMonth = monthFilter === "__ALL__" || mKey === monthFilter;
+          const matchAtt = attFilter === "__ALL__" || aName === attFilter;
+          return matchMonth && matchAtt;
+        });
+
+        const { avg: overall, stats } = computeOverallAvg(filtered, activeCfg);
+
+        const orderedAsc = [...stats].sort((a, b) => a.pct - b.pct);
+        const worst = orderedAsc[0];
+        const best = orderedAsc[orderedAsc.length - 1];
+
+        const filterParts = [];
+        if (monthFilter !== "__ALL__") filterParts.push(`Mês: ${formatMonthLabel(monthFilter)}`);
+        if (attFilter !== "__ALL__") filterParts.push(`Atendente: ${attFilter}`);
+
+        document.getElementById("kpiAvg").textContent = `${overall.toFixed(1)}%`;
+        document.getElementById("kpiAvgSub").textContent =
+          filterParts.length ? filterParts.join(" • ") : `${activeCfg.label} • Visão geral`;
+        document.getElementById("kpiTotal").textContent = filtered.length;
+        document.getElementById("kpiBest").textContent = best ? `${best.pct.toFixed(1)}%` : "—";
+        document.getElementById("kpiBestSub").textContent = best ? best.criterion : "—";
+        document.getElementById("kpiWorst").textContent = worst ? `${worst.pct.toFixed(1)}%` : "—";
+        document.getElementById("kpiWorstSub").textContent = worst ? worst.criterion : "—";
+
+        drawSourceComparison(monthFilter, goal);
+        drawCriteriaChart(stats, goal);
+        drawOpportunities(orderedAsc, goal);
+        drawAttendantsCriteriaChart(filtered, activeCfg.criteria);
+        drawAttendantsTable(filtered, activeCfg.criteria, goal);
+        drawObservations(filtered, activeCfg.dateVariants);
+        drawInsightTab(filtered, activeCfg, overall, orderedAsc, goal);
+      } catch (err) {
+        const statusBox = document.getElementById("statusBox");
+        statusBox.classList.remove("ok");
+        statusBox.textContent = `Erro ao renderizar o painel: ${err.message}`;
+      }
+    }
+
+    function populateFilters(rows) {
+      const monthSel = document.getElementById("monthSelect");
+      const attSel = document.getElementById("attendantSelect");
+
+      const prevMonth = monthSel.value;
+      monthSel.innerHTML = `<option value="__ALL__">Todos os meses</option>`;
+      attSel.innerHTML = `<option value="__ALL__">Todos os atendentes</option>`;
+
+      const allRowsBothSources = [
+        ...(datasetBySource.analistas || []),
+        ...(datasetBySource.ia || [])
+      ];
+      const sourceForMonths = allRowsBothSources.length ? allRowsBothSources : rows;
+
+      const months = [
+        ...new Set(
+          sourceForMonths.map((r) =>
+            extractMonthKey(getFieldByVariants(r, ["Data Monitoria", "Data"]))
+          )
+        )
+      ].sort((a, b) => parseMonthSortKey(a) - parseMonthSortKey(b));
+
+      months.forEach((m) => {
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = formatMonthLabel(m);
+        monthSel.appendChild(opt);
+      });
+
+      if (months.includes(prevMonth)) {
+        monthSel.value = prevMonth;
+      }
+
+      const names = [
+        ...new Set(
+          rows
+            .map((r) => String(getFieldByVariants(r, ["Atendente"]) || "").trim())
+            .filter(Boolean)
+        )
+      ].sort();
+
+      names.forEach((n) => {
+        const opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = n;
+        attSel.appendChild(opt);
+      });
+    }
+
+    async function loadAutomaticExcel() {
+      const statusBox = document.getElementById("statusBox");
+      try {
+        if (typeof XLSX === "undefined") {
+          throw new Error("Biblioteca SheetJS (XLSX) não carregou");
+        }
+        const resp = await fetch(`./${encodeURIComponent(EXCEL_FILENAME)}?t=${Date.now()}`);
+        if (!resp.ok) {
+          throw new Error(`Arquivo "${EXCEL_FILENAME}" não encontrado na pasta (HTTP ${resp.status})`);
+        }
+        const buffer = await resp.arrayBuffer();
+        workbookInstance = XLSX.read(new Uint8Array(buffer), { type: "array" });
+        loadedFileName = EXCEL_FILENAME;
+      } catch (err) {
+        workbookInstance = null;
+        statusBox.classList.remove("ok");
+        statusBox.textContent = `Não foi possível ler "${EXCEL_FILENAME}" automaticamente (${err.message}). Abra via Live Server no VS Code e confira o nome do arquivo; exibindo dados iniciais.`;
+      }
+
+      applySourceData(document.getElementById("sourceSelect").value);
+    }
+
+    document.getElementById("tabDashboardBtn").addEventListener("click", () => setActiveTab("dashboard"));
+    document.getElementById("tabInsightBtn").addEventListener("click", () => setActiveTab("insight"));
+    document.getElementById("sourceSelect").addEventListener("change", () => {
+      applySourceData(document.getElementById("sourceSelect").value);
+    });
+    document.getElementById("monthSelect").addEventListener("change", updateDashboard);
+    document.getElementById("attendantSelect").addEventListener("change", updateDashboard);
+    document.getElementById("goalInput").addEventListener("input", updateDashboard);
+
+    loadAutomaticExcel();
+  </script>
+</body>
+</html>
