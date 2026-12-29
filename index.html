@@ -11,7 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <style>
     :root {
-      --sunne-dark: #2d0a25ff;
+      --sunne-dark: #2d0a25;
       --sunne-deep: #0a1916;
       --sunne-teal: #20665d;
       --sunne-mint: #e0efef;
@@ -46,7 +46,7 @@
     .wrap { max-width: 1180px; margin: 0 auto; }
 
     header {
-      background: linear-gradient(135deg, var(--sunne-dark) 0%, var(--sunne-deep) 100%);
+      background: linear-gradient(135deg, rgba(45, 10, 37, 0.96) 0%, rgba(10, 25, 22, 0.96) 100%);
       color: #ffffff;
       border-radius: var(--radius);
       padding: 20px 24px;
@@ -57,6 +57,7 @@
       gap: 18px;
       margin-bottom: 14px;
       border-bottom: 4px solid var(--sunne-orange);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
     }
 
     .brand-tag {
@@ -108,13 +109,19 @@
       font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover, .btn-secondary:hover {
+      border-color: var(--sunne-teal);
+      background: var(--sunne-green-bg);
     }
 
     .tab-btn.active {
-      background: var(--sunne-dark);
+      background: var(--sunne-orange);
       color: #ffffff;
-      border-color: var(--sunne-dark);
-      box-shadow: 0 2px 0 var(--sunne-orange);
+      border-color: var(--sunne-orange);
+      box-shadow: 0 4px 10px rgba(255, 106, 26, 0.25);
     }
 
     .profile-badge {
@@ -159,6 +166,7 @@
       border-top: 3px solid var(--sunne-teal);
       border-radius: var(--radius);
       padding: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
     }
 
     .kpi.accent-orange { border-top-color: var(--sunne-orange); }
@@ -166,6 +174,10 @@
     .kpi .k-label { font-size: 0.73rem; font-weight: 700; text-transform: uppercase; color: var(--sunne-muted); margin-bottom: 6px; }
     .kpi .k-val { font-size: 1.65rem; font-weight: 800; color: var(--sunne-dark); }
     .kpi .k-sub { font-size: 0.8rem; color: var(--sunne-muted); margin-top: 4px; }
+    .kpi .k-gap { font-size: 0.78rem; font-weight: 700; margin-top: 6px; }
+    .kpi .k-gap.below { color: var(--sunne-orange); }
+    .kpi .k-gap.above { color: var(--sunne-teal); }
+    .kpi .k-gap.equal { color: var(--sunne-dark); }
 
     .card {
       background: var(--sunne-card);
@@ -173,6 +185,7 @@
       border-radius: var(--radius);
       padding: 18px 22px;
       margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
     }
 
     .card h2 { font-size: 1.05rem; font-weight: 700; color: var(--sunne-dark); margin-bottom: 4px; }
@@ -222,10 +235,11 @@
     .obs-item { padding: 11px 14px; border-left: 4px solid var(--sunne-orange); background: var(--sunne-bg); border-radius: 8px; margin-bottom: 9px; font-size: 0.85rem; }
     .obs-meta { font-size: 0.76rem; color: var(--sunne-muted); margin-bottom: 4px; }
 
+    /* Fundo temático Sunne restrito à tela de login */
     .login-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(10, 25, 22, 0.72);
+      background: linear-gradient(135deg, var(--sunne-dark) 0%, #151c24 50%, var(--sunne-deep) 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -237,10 +251,11 @@
       width: 100%;
       max-width: 440px;
       background: var(--sunne-card);
+      border: 1px solid var(--sunne-border);
       border-radius: var(--radius);
-      padding: 24px;
+      padding: 28px 24px;
       border-top: 5px solid var(--sunne-orange);
-      box-shadow: 0 14px 36px rgba(0,0,0,0.25);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
     }
 
     .login-card h2 { margin-bottom: 6px; color: var(--sunne-dark); }
@@ -257,11 +272,13 @@
       color: #ffffff;
       font-weight: 800;
       cursor: pointer;
+      transition: background-color 0.2s;
     }
+    .btn-primary:hover { background: #1c0617; }
     .btn-link {
       background: none;
       border: none;
-      color: var(--sunne-teal);
+      color: var(--sunne-orange);
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
@@ -269,7 +286,7 @@
     }
     .login-error { color: var(--sunne-red); font-size: 0.8rem; font-weight: 700; margin-top: 8px; min-height: 18px; }
 
-    footer { text-align: center; font-size: 0.78rem; color: var(--sunne-muted); padding: 10px 4px 4px; }
+    footer { text-align: center; font-size: 0.78rem; color: var(--sunne-muted); padding: 16px 4px 8px; }
   </style>
 </head>
 <body>
@@ -297,6 +314,7 @@
           <option value="Nícollas">Nícollas</option>
           <option value="Thalia">Thalia</option>
           <option value="Vick">Vick</option>
+          <option value="weslley">weslley</option>
         </select>
       </div>
 
@@ -380,6 +398,7 @@
           <div class="k-label">Acerto Médio</div>
           <div id="kpiAvg" class="k-val">—</div>
           <div id="kpiAvgSub" class="k-sub">Média nos critérios avaliados</div>
+          <div id="kpiAvgGoalGap" class="k-gap equal">Meta: 90%</div>
         </div>
         <div class="kpi accent-amber">
           <div class="k-label">Monitorias</div>
@@ -573,7 +592,11 @@
     const FALLBACK_DATA = {
       analistas: [
         {"Data Monitoria": "-", "ID": "100602", "Atendente": "Thalia", "Tagueamento": "Incorreto", "Técnica": "Não", "Saudação": "Correto", "Sondagem": "Não", "Resolutividade": "Não", "Observação": "Gerador entra em contato com vários questionamentos diferentes, inicia falando sobre um valor que não tinha identificado no relatório e o atendente Jordan que iniciou o atendimento, respondeu, porém quando o gerador trouxe questionamentos mais especificios, como injeção da usina e relatório, a atendente que deu continuidade não soube sondar melhor qual seriam as dúvidas do cliente e nem conduzir de maneira clara, fazendo o gerador desistir do atendimento."},
-  {"Data Monitoria": "-", "ID": "100599", "Atendente": "Thalia", "Tagueamento": "Correto", "Técnica": "Sim", "Saudação": "Correto", "Sondagem": "Não", "Resolutividade": "Sim", "Observação": "Beneficiária mencionou no inicio do atendimento que o nome tinha sido negativado, informação \"ignorada\" pela atendente, aqui poderia sondar com a cliente sobre essa negativação se foi de fato feita pela SUNNE"},
+  {"Data Monitoria": "-", "ID": "100599", "Atendente": "weslley", "Tagueamento": "Correto", "Técnica": "Sim", "Saudação": "Correto", "Sondagem": "Não", "Resolutividade": "Sim", "Observação": "Beneficiária mencionou no inicio do atendimento que o nome tinha sido negativado, informação \"ignorada\" pela atendente, aqui poderia sondar com a cliente sobre essa negativação se foi de fato feita pela SUNNE"},
+  {"Data Monitoria": "-", "ID": "100599", "Atendente": "weslley", "Tagueamento": "Correto", "Técnica": "Sim", "Saudação": "Correto", "Sondagem": "Não", "Resolutividade": "Sim", "Observação": "Beneficiária mencionou no inicio do atendimento que o nome tinha sido negativado, informação \"ignorada\" pela atendente, aqui poderia sondar com a cliente sobre essa negativação se foi de fato feita pela SUNNE"},
+  {"Data Monitoria": "-", "ID": "100599", "Atendente": "weslley", "Tagueamento": "Correto", "Técnica": "Sim", "Saudação": "Correto", "Sondagem": "Não", "Resolutividade": "Sim", "Observação": "Beneficiária mencionou no inicio do atendimento que o nome tinha sido negativado, informação \"ignorada\" pela atendente, aqui poderia sondar com a cliente sobre essa negativação se foi de fato feita pela SUNNE"},
+
+        {"Data Monitoria": "-", "ID": "100599", "Atendente": "Thalia", "Tagueamento": "Correto", "Técnica": "Sim", "Saudação": "Correto", "Sondagem": "Não", "Resolutividade": "Sim", "Observação": "Beneficiária mencionou no inicio do atendimento que o nome tinha sido negativado, informação \"ignorada\" pela atendente, aqui poderia sondar com a cliente sobre essa negativação se foi de fato feita pela SUNNE"},
   {"Data Monitoria": "-", "ID": "100578", "Atendente": "Thalia", "Tagueamento": "Correto", "Técnica": "Não", "Saudação": "Correto", "Sondagem": "Não", "Resolutividade": "Sim", "Observação": "Gerador menciona distrato, assistente seguiu com o procedimento padrão informando sobre como deveria seguir, fez o correto, mas não demonstrou interesse em sondar com o cliente maneiras de ajuda-lo"},
   {"Data Monitoria": "-", "ID": "99941", "Atendente": "Thalia", "Tagueamento": "Correto", "Técnica": "Não", "Saudação": "Correto", "Sondagem": "Sim", "Resolutividade": "Não", "Observação": "Gerador entra em contato para cadastrar um novo cliente, assistente passa todas as informações de forma correta, porém tem algumas respotas muito \"secas\" sem explicar direito pro cliente o motivo de não conseguir realizar o cadastro."},
   {"Data Monitoria": "-", "ID": "100084", "Atendente": "Thalia", "Tagueamento": "Incorreto", "Técnica": "Sim", "Saudação": "Correto", "Sondagem": "Sim", "Resolutividade": "Sim", "Observação": ""},
@@ -1442,6 +1465,23 @@
       const orderedAsc = [...stats].sort((a, b) => a.pct - b.pct);
       const worst = orderedAsc[0];
       const best = orderedAsc[orderedAsc.length - 1];
+
+      const gapEl = document.getElementById("kpiAvgGoalGap");
+      const diff = overall - goal;
+      gapEl.classList.remove("below", "above", "equal");
+      if (!filtered.length) {
+        gapEl.classList.add("equal");
+        gapEl.textContent = `Meta: ${goal}% • Sem registros`;
+      } else if (Math.abs(diff) < 0.05) {
+        gapEl.classList.add("equal");
+        gapEl.textContent = `Na meta de ${goal}% (0.0 p.p.)`;
+      } else if (diff < 0) {
+        gapEl.classList.add("below");
+        gapEl.textContent = `${Math.abs(diff).toFixed(1)} p.p. abaixo da meta de ${goal}%`;
+      } else {
+        gapEl.classList.add("above");
+        gapEl.textContent = `${diff.toFixed(1)} p.p. acima da meta de ${goal}%`;
+      }
 
       document.getElementById("kpiAvg").textContent = `${overall.toFixed(1)}%`;
       document.getElementById("kpiAvgSub").textContent = `${cfg.label} • ${attFilter === "__ALL__" ? "Visão geral" : attFilter}`;
