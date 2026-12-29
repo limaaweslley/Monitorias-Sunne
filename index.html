@@ -696,7 +696,7 @@
       } else {
         authTitle.textContent = "Selecionar Perfil de Acesso";
         hintEl.style.display = "block";
-        hintEl.textContent = `Senha cadastrada para ${analystName} neste navegador.`;
+        hintEl.textContent = `Senha cadastrada para ${analystName}`;
         currentPinGroup.style.display = "none";
         document.getElementById("currentPinInput").required = false;
         pinLabel.textContent = "Senha do analista";
@@ -1294,4 +1294,4 @@
     loadGoogleSheetsData().then(startAutoRefresh);
   </script>
 </body>
-</html> 
+</html>
